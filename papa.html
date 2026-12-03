@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>С Днём Рождения, Папа!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg-color: #f8f6f0; /* Благородный перламутровый фон */
+    --text-red: #8b0000; /* Глубокий винный (бордо) для акцентов */
+    --text-dark: #1a1a1a; /* Почти черный для основного текста */
+    --font-serif: 'Playfair Display', serif;
+  }
+
+  body {
+    min-height: 100vh;
+    font-family: var(--font-serif);
+    background: var(--bg-color);
+    color: var(--text-dark);
+    overflow-x: hidden;
+    position: relative;
+    padding-top: 70px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* --- ЭКРАН ЗАСТАВКИ (КОНВЕРТ) --- */
+  #intro-screen {
+    position: fixed; inset: 0; background: var(--bg-color);
+    z-index: 1000; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    transition: opacity 0.6s ease, visibility 0.6s ease;
+  }
+  #intro-screen.hidden { opacity: 0; visibility: hidden; }
+  
+  .envelope-container {
+    cursor: pointer; position: relative; transition: transform 0.3s ease;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .envelope-container:hover { transform: scale(1.03); }
+  
+  .envelope {
+    width: 280px; height: 180px; background: #fff;
+    border: 2px solid var(--text-red);
+    border-radius: 8px;
+    position: relative; box-shadow: 0 15px 35px rgba(139, 0, 0, 0.1);
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  
+  .envelope::before {
+    content: ''; position: absolute; top: 0; left: 0;
+    width: 0; height: 0;
+    border-left: 139px solid transparent; border-right: 139px solid transparent;
+    border-top: 100px solid #f4f4f4; z-index: 2;
+  }
+  
+  .envelope-seal {
+    position: absolute; width: 50px; height: 50px;
+    background: var(--text-red); border-radius: 50%; z-index: 3;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; color: #fff; box-shadow: 0 4px 10px rgba(139, 0, 0, 0.3);
+  }
+  
+  .intro-text { margin-top: 30px; text-align: center; }
+  .intro-text h2 { font-family: var(--font-serif); font-weight: 600; font-size: 32px; color: var(--text-red); margin-bottom: 15px; }
+  .intro-text p { font-family: var(--font-serif); font-size: 16px; color: #666; font-style: italic; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+
+  /* --- ОСНОВНОЙ САЙТ --- */
+  #main-site { opacity: 1; transition: opacity 0.6s ease; width: 100%; display: flex; flex-direction: column; align-items: center; }
+
+  /* Верхнее меню */
+  .top-nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    background: rgba(248, 246, 240, 0.95); backdrop-filter: blur(10px);
+    z-index: 100; display: flex; overflow-x: auto;
+    border-bottom: 1px solid #e0e0e0;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.03);
+  }
+  .top-nav::-webkit-scrollbar { display: none; }
+  
+  .nav-tab {
+    flex: 1; padding: 16px 12px; text-align: center;
+    color: #777; font-size: 13px; font-weight: 600;
+    cursor: pointer; white-space: nowrap;
+    transition: all 0.3s; border-bottom: 3px solid transparent;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    font-family: var(--font-serif);
+  }
+  .nav-tab.active {
+    color: var(--text-red); border-bottom-color: var(--text-red);
+    background: rgba(139, 0, 0, 0.03);
+  }
+  .nav-tab .icon { font-size: 18px; }
+
+  /* Страницы */
+  .page {
+    display: none; padding: 20px; max-width: 650px; width: 100%;
+    margin: 0 auto; min-height: calc(100vh - 70px);
+    animation: fadeIn 0.5s ease; position: relative; z-index: 10;
+  }
+  .page.active { display: flex; flex-direction: column; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Главная */
+  .greet-content { text-align: center; display: flex; flex-direction: column; justify-content: center; flex: 1; }
+  .greet-content h1 {
+    font-family: var(--font-serif); font-weight: 700; font-size: clamp(36px, 9vw, 56px);
+    color: var(--text-red); margin-bottom: 20px; line-height: 1.2;
+  }
+  .greet-content .subtitle { font-family: var(--font-serif); font-size: clamp(16px, 4vw, 20px); color: #444; margin-bottom: 40px; line-height: 1.6; font-style: italic; }
+  
+  /* Счетчики */
+  .counters-wrapper { display: flex; flex-direction: column; gap: 15px; margin: 0 auto 40px; width: 100%; max-width: 400px; }
+  .counter {
+    font-size: 18px; color: var(--text-dark); background: #fff;
+    padding: 20px 25px; border-radius: 8px; border: 1px solid #dcdcdc;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.02);
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--font-serif);
+  }
+  .counter .number-wrap { display: flex; align-items: baseline; gap: 6px; }
+  .counter span.number { color: var(--text-red); font-weight: 700; font-size: 32px; line-height: 1; }
+  .counter span.unit { color: #666; font-size: 18px; }
+  .counter.waiting { border: 1px solid var(--text-red); background: #fffafb; }
+
+  /* Заголовки */
+  .page-title { font-family: var(--font-serif); font-weight: 700; font-size: clamp(32px, 8vw, 44px); color: var(--text-red); text-align: center; margin-bottom: 30px; }
+
+  /* Галерея */
+  .gallery-wrapper { position: relative; width: 100%; max-width: 450px; margin: 0 auto; }
+  .gallery {
+    position: relative; width: 100%; 
+    height: 55vh;
+    max-height: 550px;
+    border-radius: 8px; overflow: hidden; box-shadow: 0 15px 35px rgba(0,0,0,0.08); 
+    background: #fff;
+    border: 1px solid #dcdcdc;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .gallery img {
+    position: absolute; 
+    width: 100%; height: 100%;
+    object-fit: contain;
+    opacity: 0; transition: opacity 0.5s ease; 
+    padding: 10px;
+  }
+  .gallery img.active { opacity: 1; }
+  
+  .gallery-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 100%; display: flex; justify-content: space-between; pointer-events: none; padding: 0 15px; }
+  .gallery-nav button {
+    pointer-events: auto; background: rgba(255, 255, 255, 0.95); border: 1px solid var(--text-red); color: var(--text-red);
+    width: 44px; height: 44px; border-radius: 50%; font-size: 24px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  }
+  
+  .gallery-caption {
+    font-family: var(--font-serif); font-style: italic; font-size: clamp(18px, 5vw, 22px); color: var(--text-red);
+    margin-top: 20px; min-height: 2.5em; text-align: center; transition: opacity 0.3s ease;
+  }
+  .gallery-dots { display: flex; justify-content: center; gap: 10px; margin-top: 15px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #ccc; cursor: pointer; transition: background 0.3s; }
+  .dot.active { background: var(--text-red); }
+
+  /* 100 причин */
+  .list-container { background: #fff; border-radius: 8px; padding: 25px; border: 1px solid #dcdcdc; box-shadow: 0 5px 15px rgba(0,0,0,0.02); }
+  .list-category { font-size: 16px; color: var(--text-red); text-transform: uppercase; font-weight: 700; letter-spacing: 1px; margin: 25px 0 15px; border-bottom: 1px solid #eee; padding-bottom: 8px; font-family: var(--font-serif); }
+  .list-category:first-child { margin-top: 0; }
+  .reasons-list { list-style: none; }
+  .reasons-list li {
+    background: #fdfdfd; border-left: 3px solid var(--text-red);
+    padding: 15px 18px; margin-bottom: 12px; border-radius: 0 4px 4px 0;
+    font-size: 16px; line-height: 1.6; color: var(--text-dark);
+    font-family: var(--font-serif);
+  }
+
+  /* Письмо */
+  .letter-paper {
+    background: #fff; padding: 40px 30px; border-radius: 8px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.05); color: var(--text-dark); text-align: left; margin-bottom: 30px;
+    border: 1px solid #dcdcdc;
+  }
+  .letter-paper .greeting { font-family: var(--font-serif); font-style: italic; font-size: clamp(28px, 6vw, 36px); color: var(--text-red); margin-bottom: 25px; }
+  .letter-paper p { font-family: var(--font-serif); font-size: clamp(18px, 4.5vw, 22px); line-height: 1.6; margin-bottom: 20px; color: var(--text-dark); }
+
+  /* Кнопки */
+  .btn {
+    background: var(--text-red); color: #fff; border: none; padding: 18px 20px;
+    border-radius: 50px; font-size: 18px; font-weight: 600; font-family: var(--font-serif); cursor: pointer; width: 100%;
+    box-shadow: 0 8px 20px rgba(139, 0, 0, 0.2); transition: transform 0.2s, background 0.2s; text-align: center;
+  }
+  .btn:hover { background: #6a0000; }
+  .btn:active { transform: scale(0.95); }
+  
+  .btn-next { margin-top: 30px; background: transparent; color: var(--text-red); border: 2px solid var(--text-red); box-shadow: none; }
+  .btn-next:hover { background: #fff5f5; }
+
+  /* Финальная страница объятий */
+  .hug-page { text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; flex: 1; }
+  .hug-page h2 { font-family: var(--font-serif); font-style: italic; font-size: clamp(32px, 8vw, 44px); color: var(--text-dark); margin-bottom: 40px; line-height: 1.2; }
+  
+  /* Кнопка без анимации */
+  .hug-btn-final {
+    font-size: 20px;
+    padding: 22px 40px;
+    max-width: 320px;
+    background: var(--text-red);
+    color: #fff;
+    border: none; border-radius: 50px;
+    font-family: var(--font-serif); font-weight: 600; cursor: pointer;
+    transition: transform 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+  }
+  .hug-btn-final:hover { transform: scale(1.05); }
+  .hug-btn-final:active { transform: scale(0.95); }
+
+  /* Оверлей с салютом */
+  .hug-overlay {
+    position: fixed; inset: 0; background: rgba(248, 246, 240, 0.98);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.5s; padding: 20px;
+  }
+  .hug-overlay.active { opacity: 1; pointer-events: auto; }
+  
+  /* Бьющаяся надпись в оверлее */
+  .hug-text { 
+    font-family: var(--font-serif); font-style: italic;
+    font-size: clamp(36px, 10vw, 56px); 
+    color: var(--text-red); 
+    text-align: center; 
+    margin-bottom: 20px; 
+    line-height: 1.3;
+    animation: heartbeat 1.5s infinite; /* Бьется надпись */
+  }
+  .hug-subtext { font-family: var(--font-serif); font-size: 16px; color: #777; cursor: pointer; text-decoration: underline; }
+
+  @keyframes heartbeat {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+  }
+
+  /* КОНФЕТТИ И СЕРДЕЧКИ */
+  .confetti {
+    position: fixed; width: 10px; height: 10px; opacity: 0; z-index: 1001; pointer-events: none;
+    animation: confetti-fall 3s linear forwards;
+  }
+  @keyframes confetti-fall {
+    0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+  
+  .confetti-heart {
+    position: fixed; font-size: 20px; z-index: 1001; pointer-events: none;
+    animation: heart-fall 3s linear forwards;
+  }
+  @keyframes heart-fall {
+    0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* Фоновые сердечки */
+  .heart-bg {
+    position: fixed; top: -50px; font-size: 20px; opacity: 0.1;
+    animation: fall linear infinite; z-index: 0; pointer-events: none;
+    color: var(--text-red);
+  }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- ЭКРАН 1: КОНВЕРТ -->
+<div id="intro-screen">
+  <div class="envelope-container" onclick="openSite()">
+    <div class="envelope">
+      <div class="envelope-seal">✉️</div>
+    </div>
+    <div class="intro-text">
+      <h2>Вам пришло поздравление</h2>
+      <p>Нажмите на конверт, чтобы открыть</p>
+    </div>
+  </div>
+</div>
+
+<!-- ОСНОВНОЙ САЙТ -->
+<div id="main-site">
+  <div class="top-nav">
+    <div class="nav-tab active" onclick="openPage(0)"><span class="icon">🎂</span> Главная</div>
+    <div class="nav-tab" onclick="openPage(1)"><span class="icon">📸</span> Моменты</div>
+    <div class="nav-tab" onclick="openPage(2)"><span class="icon">❤️</span> 100 причин</div>
+    <div class="nav-tab" onclick="openPage(3)"><span class="icon">✉️</span> Письмо</div>
+    <div class="nav-tab" onclick="openPage(4)"><span class="icon">🤗</span> Обнять</div>
+  </div>
+
+  <!-- Главная -->
+  <div class="page active" id="page0">
+    <div class="greet-content">
+      <h1>С Днём Рождения, Папа!</h1>
+      <p class="subtitle">Я приготовила для тебя кое-что особенное. Выбирай вкладки сверху, чтобы листать.</p>
+      
+      <div class="counters-wrapper">
+        <div class="counter">
+          <span>Мы не виделись:</span>
+          <div class="number-wrap">
+            <span class="number" id="daysPast">0</span>
+            <span class="unit">дня</span>
+          </div>
+        </div>
+        <div class="counter waiting">
+          <span>До встречи осталось:</span>
+          <div class="number-wrap">
+            <span class="number" id="daysUntil">0</span>
+            <span class="unit">дня</span>
+          </div>
+        </div>
+      </div>
+      
+      <button class="btn" onclick="openPage(1); createConfetti(30)">Смотреть моменты ✨</button>
+    </div>
+  </div>
+
+  <!-- Моменты -->
+  <div class="page" id="page1">
+    <h2 class="page-title">Мои любимые моменты</h2>
+    <div class="gallery-wrapper">
+      <div class="gallery" id="gallery">
+        <img src="papa1.jpg" class="active" alt="Фото 1">
+        <img src="papa2.jpg" alt="Фото 2">
+        <img src="papa3.jpg" alt="Фото 3">
+      </div>
+      <div class="gallery-nav">
+        <button onclick="changePhoto(-1)">‹</button>
+        <button onclick="changePhoto(1)">›</button>
+      </div>
+    </div>
+    <div class="gallery-caption" id="photoCaption"></div>
+    <div class="gallery-dots" id="dots"></div>
+    <button class="btn btn-next" onclick="openPage(2); createConfetti(30)">Дальше: 100 причин ❤️</button>
+  </div>
+
+  <!-- 100 причин -->
+  <div class="page" id="page2">
+    <h2 class="page-title">100 причин, почему я тебя люблю</h2>
+    <div class="list-container">
+      <ul class="reasons-list" id="reasonsList"></ul>
+    </div>
+    <button class="btn btn-next" onclick="openPage(3); createConfetti(30)" style="margin-bottom: 30px;">Дальше: Письмо ✉️</button>
+  </div>
+
+  <!-- Письмо -->
+  <div class="page" id="page3">
+    <h2 class="page-title">Письмо для тебя</h2>
+    <div class="letter-paper">
+      <div class="greeting">Дорогой папа!</div>
+      <p>С днём рождения! Сегодня я хочу сказать тебе то, что, возможно, мы редко говорим вслух, но что я чувствую каждый день.</p>
+      <p>Я так благодарна судьбе за то, что ты мой папа. Ты - мой самый главный герой, моя опора и мой надёжный тыл. Я знаю, как много ты делаешь для нас. Ты отдаёшь нам всего себя, и я это очень ценю. И я хочу, чтобы ты знал: я очень стараюсь и очень хочу, чтобы ты мной гордился также, как я горжусь тобой. Твоя похвала - самая важная для меня.</p>
+      <p>Сейчас мы далеко друг от друга, но я знаю: ты всегда рядом. Даже через километры я чувствую твою поддержку. Я знаю, что ты всегда готов прийти на помощь, и что бы ни случилось, ты не откажешь, всегда защитишь и подставишь своё плечо. И я очень надеюсь, что ты тоже чувствуешь: мы всегда с тобой. В каждой моей мысли, в каждом моём шаге и в каждом моём достижении есть частичка тебя.</p>
+      <p>Спасибо тебе за всё. Спасибо за то, что я всегда чувствую себя твоей папиной принцессой - самой любимой, самой защищённой и самой счастливой.</p>
+      <p>В твой день рождения я хочу пожелать тебе самого главного: крепкого здоровья, душевного тепла и чтобы каждый твой день был наполнен радостью. Пусть все твои мечты сбываются, а все невзгоды обходят стороной. Я хочу, чтобы ты знал, что у тебя есть я - твоя дочь, которая всегда тобой гордится и очень-очень тебя любит.</p>
+      <p>С днём рождения, любимый папа! Я очень по тебе скучаю и очень тебя люблю. ❤️</p>
+    </div>
+    <button class="btn btn-next" onclick="openPage(4); createConfetti(30)">Перейти к обнимашкам 🤗</button>
+  </div>
+
+  <!-- Обнимашки -->
+  <div class="page" id="page4">
+    <div class="hug-page">
+      <h2>Я отправляю тебе...</h2>
+      <button class="hug-btn-final" onclick="startHug()">
+        СВОИ ОБЪЯТИЯ
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Оверлей с салютом -->
+<div class="hug-overlay" id="hugOverlay" onclick="closeHug()">
+  <div class="hug-text">Крепко обнимаю тебя<br>через все расстояние!</div>
+  <div class="hug-subtext">(нажми, чтобы закрыть)</div>
+</div>
+
+<script>
+  // 1. Открытие конверта
+  function openSite() {
+    const intro = document.getElementById('intro-screen');
+    if (navigator.vibrate) navigator.vibrate(50);
+    intro.classList.add('hidden');
+    setTimeout(() => { createConfetti(50); }, 300);
+  }
+
+  // 2. Фоновые сердечки
+  const heartEmojis = ['❤️','💖','💌'];
+  function spawnBgHeart() {
+    const h = document.createElement('div');
+    h.className = 'heart-bg';
+    h.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.fontSize = (14 + Math.random() * 20) + 'px';
+    h.style.animationDuration = (8 + Math.random() * 6) + 's';
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 15000);
+  }
+  setInterval(spawnBgHeart, 1500);
+
+  // 3. Навигация
+  const pages = document.querySelectorAll('.page');
+  const tabs = document.querySelectorAll('.nav-tab');
+
+  function openPage(index) {
+    pages.forEach(p => p.classList.remove('active'));
+    tabs.forEach(t => t.classList.remove('active'));
+    pages[index].classList.add('active');
+    tabs[index].classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // 4. Счетчики дат
+  const today = new Date();
+  let currentYear = today.getFullYear();
+  
+  let lastMeetingDate = new Date(currentYear, 8, 23); 
+  let nextMeetingDate = new Date(currentYear, 11, 25);
+
+  if (today > nextMeetingDate) {
+    nextMeetingDate = new Date(currentYear + 1, 11, 25);
+  }
+
+  const diffPast = today - lastMeetingDate;
+  let daysPast = Math.ceil(diffPast / (1000 * 60 * 60 * 24));
+  
+  const diffUntil = nextMeetingDate - today;
+  let daysUntil = Math.ceil(diffUntil / (1000 * 60 * 60 * 24));
+
+  document.getElementById('daysPast').textContent = daysPast > 0 ? daysPast : 0;
+  document.getElementById('daysUntil').textContent = daysUntil > 0 ? daysUntil : 0;
+
+  // 5. Галерея
+  let currentPhotoIndex = 0;
+  const photos = document.querySelectorAll('.gallery img');
+  const dotsContainer = document.getElementById('dots');
+  const captionEl = document.getElementById('photoCaption');
+  
+  const captions = [
+    "Маленькая девочка, которая всегда ждала папу с работы",
+    "Мои самые теплые воспоминания - с тобой",
+    "Твоя папина принцесса. Я выросла, но по-прежнему твоя маленькая доченька"
+  ];
+
+  photos.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i === 0 ? ' active' : '');
+    dot.onclick = () => goToPhoto(i);
+    dotsContainer.appendChild(dot);
+  });
+  const dots = document.querySelectorAll('.dot');
+  captionEl.textContent = captions[0];
+
+  function changePhoto(direction) {
+    let newIndex = currentPhotoIndex + direction;
+    if (newIndex < 0) newIndex = photos.length - 1;
+    if (newIndex >= photos.length) newIndex = 0;
+    goToPhoto(newIndex);
+  }
+
+  function goToPhoto(index) {
+    photos[currentPhotoIndex].classList.remove('active');
+    dots[currentPhotoIndex].classList.remove('active');
+    currentPhotoIndex = index;
+    photos[currentPhotoIndex].classList.add('active');
+    dots[currentPhotoIndex].classList.add('active');
+    
+    captionEl.style.opacity = 0;
+    setTimeout(() => {
+      captionEl.textContent = captions[currentPhotoIndex];
+      captionEl.style.opacity = 1;
+    }, 200);
+  }
+
+  let touchStartX = 0;
+  const galleryEl = document.getElementById('gallery');
+  galleryEl.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, {passive: true});
+  galleryEl.addEventListener('touchend', e => {
+    let touchEndX = e.changedTouches[0].screenX;
+    if (touchEndX < touchStartX - 40) changePhoto(1); 
+    if (touchEndX > touchStartX + 40) changePhoto(-1); 
+  }, {passive: true});
+
+  // 6. Список причин
+  const reasonsData = [
+    { category: "Детство и забота", items: [
+      "За то, что ты всегда был моим главным защитником.",
+      "За твои крепкие и безопасные объятия.",
+      "За то, что ты до сих пор покупаешь мне новогодние подарки, хоть я уже и выросла.",
+      "За смешные истории из моего детства, которые ты рассказываешь до сих пор.",
+      "За то, что ты никогда не жалел времени на игры со мной.",
+      "За твоё умение чинить всё на свете — от игрушек до моих проблем.",
+      "За то, как ты гордился моими первыми успехами.",
+      "За то, что ты всегда знал, как успокоить меня после кошмара.",
+      "За твои мудрые советы, даже когда я их не слушала.",
+      "За то, что ты никогда не ругал меня за ошибки, а помогал их исправить.",
+      "За то, что ты научил меня держать слово.",
+      "За то, что ты пытаешься наставить меня на путь истинный, даже когда я сопротивляюсь.",
+      "За то, что ты всегда привозишь мне мою любимую булочку со сгущенкой.",
+      "За твои звонки просто так, чтобы узнать, как у меня дела, и услышать моё «пап, привет».",
+      "За то, что ты никогда не давал меня в обиду.",
+      "За то, что ты учил меня давать сдачи (и словом, и делом).",
+      "За то, что ты верил в меня в те моменты, когда я сама в себя не верила.",
+      "За то, что ты всегда катал меня на спине в детстве, даже когда у тебя болела спина.",
+      "За то, что ты всегда даёшь мне попробовать свою еду, ведь из твоей тарелки всегда вкуснее.",
+      "За то, что ты всегда ставил семью на первое место."
+    ]},
+    { category: "Расстояние и поддержка", items: [
+      "За то, что даже на расстоянии ты умудряешься быть рядом.",
+      "За то, что ты всегда находишь нужные слова поддержки через сообщения.",
+      "За то, что я знаю: если мне нужна помощь, ты прилетишь на крыльях.",
+      "За то, что ты никогда ни в чём мне не отказывал.",
+      "За твоё терпение, когда я долго не отвечаю на звонки.",
+      "За то, что ты всегда ждёшь наших встреч так же сильно, как и я.",
+      "За то, что ты гордишься мной даже на расстоянии.",
+      "За то, что ты не даёшь мне чувствовать себя одинокой.",
+      "За то, что ты всегда готов выслушать меня, даже если у тебя был тяжёлый день.",
+      "За то, что ты никогда не осуждаешь мой выбор.",
+      "За то, что ты всегда готов прийти на помощь, даже ночью.",
+      "За то, что ты делаешь всё, чтобы мы были счастливы.",
+      "За то, что ты никогда не жалуешься на усталость.",
+      "За твоё умение находить выход из любой ситуации.",
+      "За то, что ты — моя тихая гавань в любой шторм.",
+      "За то, что ты учишь меня быть сильной и независимой.",
+      "За то, что ты всегда защищаешь меня перед другими.",
+      "За то, что я всегда чувствую твою любовь, где бы ты ни был.",
+      "За то, что ты всегда знаешь, когда мне нужно просто помолчать вместе.",
+      "За то, что твоя поддержка ощущается даже через экран телефона."
+    ]},
+    { category: "Твой характер", items: [
+      "За твою невероятную силу духа.",
+      "За твоё умение не сдаваться, когда всё против тебя.",
+      "За твой громкий и заразительный смех.",
+      "За твою доброту, которую ты не всегда показываешь.",
+      "За твоё умение прощать.",
+      "За то, что ты всегда говоришь правду, какой бы она ни была.",
+      "За твою щедрость.",
+      "За твою скромность и умение радоваться за других.",
+      "За твоё умение слушать.",
+      "За твою заботу о близких.",
+      "За то, что ты всегда держишь спину ровно, даже когда тяжело.",
+      "За твою любовь к жизни.",
+      "За то, что ты умеешь радоваться мелочам.",
+      "За твой вкус (даже если он иногда старомоден).",
+      "За твоё умение поддержать в самый трудный момент, когда кажется, что весь мир рушится.",
+      "За твою честность.",
+      "За то, что ты всегда готов помочь любому, кто попросит.",
+      "За то, что ты никогда не хвастаешься своими достижениями.",
+      "За твоё чувство юмора.",
+      "За то, что ты всегда остаёшься собой."
+    ]},
+    { category: "Мы с тобой", items: [
+      "За то, что я всегда чувствую себя твоей папиной принцессой.",
+      "За то, что ты балуешь меня больше, чем кого-либо.",
+      "За то, что ты всегда на моей стороне.",
+      "За наши секреты, которые мы не рассказываем маме.",
+      "За то, что ты всегда смеёшься над моими шутками, даже если они несмешные.",
+      "За твои подарки, которые ты выбираешь с такой любовью.",
+      "За то, что ты называешь меня «моя доченька» с такой нежностью, что я сразу чувствую себя маленькой.",
+      "За твои объятия, в которых я чувствую себя в безопасности.",
+      "За то, что ты всегда готов прийти мне на выручку.",
+      "За твои глаза, в которых я всегда вижу любовь.",
+      "За то, что ты гордишься мной, даже за мелочи.",
+      "За то, что ты никогда не заставляешь меня чувствовать себя обузой.",
+      "За то, что ты умеешь поднять мне настроение одним словом.",
+      "За то, что ты знаешь все мои любимые лакомства.",
+      "За то, что ты всегда защищаешь меня от невзгод.",
+      "За то, что ты позволяешь мне быть слабой, когда мне это нужно.",
+      "За то, что ты веришь в мой успех.",
+      "За то, что ты всегда остаёшься моим папой, независимо от возраста.",
+      "За то, что ты для меня — пример настоящего мужчины.",
+      "За то, что ты никогда не боишься говорить мне «я тебя люблю»."
+    ]},
+    { category: "Гордость и благодарность", items: [
+      "За то, что ты научил меня быть благодарной.",
+      "За то, что ты всегда поддерживаешь мои начинания.",
+      "За то, что ты отдаёшь всю свою энергию нашей семье.",
+      "За то, что ты всегда готов выслушать мой бред.",
+      "За то, что ты никогда не даёшь мне упасть духом.",
+      "За то, что ты всегда готов прийти на помощь советом.",
+      "За то, что ты учишь меня быть ответственной.",
+      "За то, что ты всегда находишь время для меня в своём графике.",
+      "За то, что ты не жалеешь сил на нашу семью.",
+      "За то, что ты никогда не даёшь мне чувствовать себя брошенной.",
+      "За то, что ты так много значишь для меня.",
+      "За то, что я знаю: ты всегда придёшь на помощь.",
+      "За то, что ты всегда веришь в мои силы.",
+      "За то, что ты гордишься мной.",
+      "За то, что ты научил меня любить.",
+      "За то, что ты всегда будешь моим героем.",
+      "За то, что я стала той, кто я есть — благодаря тебе.",
+      "За то, что рядом с тобой я самая счастливая.",
+      "За то, что ты — лучший папа на свете.",
+      "Просто за то, что ты есть у меня. Я тебя очень люблю."
+    ]}
+  ];
+
+  const listElement = document.getElementById('reasonsList');
+  let globalIndex = 1;
+  reasonsData.forEach(group => {
+    const catEl = document.createElement('div');
+    catEl.className = 'list-category';
+    catEl.textContent = group.category;
+    listElement.appendChild(catEl);
+
+    group.items.forEach(reason => {
+      const li = document.createElement('li');
+      li.textContent = globalIndex + '. ' + reason;
+      globalIndex++;
+      listElement.appendChild(li);
+    });
+  });
+
+  // 7. САЛЮТ С КОНФЕТТИ И СЕРДЕЧКАМИ
+  function createConfetti(count) {
+    const colors = ['#8b0000', '#e11d48', '#fb7185', '#ffffff', '#f43f5e'];
+    const heartEmojis = ['❤️', '💖', '💘', '💝', '💕'];
+    
+    for (let i = 0; i < count; i++) {
+      if (Math.random() > 0.6) {
+        const heart = document.createElement('div');
+        heart.className = 'confetti-heart';
+        heart.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+        heart.style.left = Math.random() * 100 + 'vw';
+        heart.style.fontSize = (16 + Math.random() * 20) + 'px';
+        heart.style.animationDuration = (Math.random() * 2 + 2) + 's';
+        heart.style.animationDelay = (Math.random() * 0.5) + 's';
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 4000);
+      } else {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = Math.random() * 100 + 'vw';
+        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.width = Math.random() * 10 + 6 + 'px';
+        confetti.style.height = Math.random() * 10 + 6 + 'px';
+        confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+        confetti.style.animationDelay = (Math.random() * 0.5) + 's';
+        
+        if (Math.random() > 0.5) {
+          confetti.style.borderRadius = '50%';
+        }
+        
+        document.body.appendChild(confetti);
+        setTimeout(() => confetti.remove(), 4000);
+      }
+    }
+  }
+
+  function startHug() {
+    document.getElementById('hugOverlay').classList.add('active');
+    if (navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 300]);
+    createConfetti(150); 
+  }
+  
+  function closeHug() {
+    document.getElementById('hugOverlay').classList.remove('active');
+  }
+</script>
+
+</body>
+</html>
+
